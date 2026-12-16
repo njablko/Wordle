@@ -1,9 +1,36 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>4cd1f5d4-db8a-4efd-8b5d-66d01d0c344c</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Udostępnia narzędzia potrzebne podczas tworzenia i aktualizowania struktury bazy danych na podstawie klas C# -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+
+      <!-- Pozwala aplikacji napisanej w C# komunikować się z bazą danych PostgreSQL za pomocą Entity Framework Core. -->
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+
+    <!-- 
+    Zobacz pobrane pakiety : dotnet list package       
+    Informacje o projekcie : dotnet - -info  (te dwa myślniki są razem)
+    Do pobrania pakietów : dotnet restore 
+    Zbuduj/Skompiluj : dotnet build       
+    Do uruchomienia : dotnet run
+    Do utworzenia konfiguracji UserSecrets : dotnet user-secrets init
+
+    Do ustawienia UserSecrets: dotnet user-secrets set "ConnectionStrings:WordleDB" "Host=localhost;Port=5432;Database=WordleDB;Username=postgres;Password=TWOJE_HASLO"
+    (w twoje hasło wpisz hasło do bazy danych PostgreSQL ustawione podczas instalacji)
+    
+    Sprawdzanie na stronie czy sie udało połączyć z bazą danych : https://localhost:5013/api/wordspl
+    (ofc numer localhost może się różnić w zależności od konfiguracji projektu)
+    -->
+  </ItemGroup>
 
 </Project>
