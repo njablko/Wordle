@@ -1,0 +1,247 @@
+body {
+    background-color: #121213;
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.container {
+    width: 100%;
+    max-width: 850px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Menu */
+
+#menu {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.title {
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    width: 80%;
+    margin-bottom: 40px;
+}
+
+.divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #3a3a3c;
+}
+
+.divider span {
+    padding: 0 10px;
+    color: #00d2ff;
+}
+
+.menu-btn {
+    width: 100%;
+    padding: 15px 25px;
+    margin: 10px 0;
+    background: transparent;
+    border: 2px solid #3a3a3c;
+    border-radius: 30px;
+    color: white;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.menu-btn:hover {
+    border-color: #00d2ff;
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+}
+
+.menu-btn span.icon {
+    margin-right: 12px;
+    font-size: 1.4rem;
+}
+
+/* Gra */
+
+#game {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.menu-btn-game {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background-color: #2c3035;
+    color: #ffffff;
+    border: 1px solid #3a3a3c;
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    font-size: 1.6rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 0.2s;
+}
+
+.board {
+    display: grid;
+    grid-gap: 8px;
+    margin: 15px auto;
+}
+
+.tile {
+    width: 62px;
+    height: 62px;
+    background-color: #2c3035;
+    border: 2px solid #3a3a3c;
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: white;
+    text-transform: uppercase;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 25px 0 20px 0;
+}
+
+.length-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ctrl-btn {
+    background-color: #2c3035;
+    color: #a0a0a0;
+    border: 1px solid #3a3a3c;
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    font-size: 1.6rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 0.2s;
+}
+
+.ctrl-btn:hover {
+    background-color: #1a1d20;
+    color: #ffffff;
+}
+
+.number-box {
+    background-color: #1a1d20;
+    color: #ffffff;
+    border: 1px solid #3a3a3c;
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    font-size: 1.4rem;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.results {
+    background-color: #00d2ff;
+    color: #ffffff;
+    border: none;
+    padding: 0 25px;
+    height: 50px;
+    border-radius: 8px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.results:hover {
+    background-color: #00a6cc;
+}
+
+/* Klawiatura */
+
+.keyboard {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 25px;
+    width: 100%;
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.key {
+    background-color: #818384;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    height: 64px;
+    width: 60px;
+    flex: 0 0 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.1s ease;
+}
+
+.key:hover {
+    background-color: #a0a3a5;
+}
+
+.key.large {
+    width: 94px;
+    flex: 0 0 94px;
+    font-size: 1rem;
+}
+
+/* Po odswiezeniu na ekranie gry: bez migniecia menu */
+.in-game #menu { display: none; }
+.in-game #game { display: flex; }
