@@ -166,7 +166,6 @@ E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\kutc4zu6eq-{0}-tchfg
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\x1dwa3ehzt-{0}-wf12xty5mo-wf12xty5mo.gz
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\7tvo5vowgs-{0}-sguaxrm62m-sguaxrm62m.gz
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\2whrmvywln-{0}-308i1i1cs1-308i1i1cs1.gz
-E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\r8bn1zutvz-{0}-u94ygaegvq-u94ygaegvq.gz
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\tah90e5vqo-{0}-v1vy2to33n-v1vy2to33n.gz
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\tjy7h5e0a4-{0}-ysew0n4kjn-ysew0n4kjn.gz
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\staticwebassets.build.json
@@ -180,3 +179,4 @@ E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\refint\WordlePL.dll
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\WordlePL.pdb
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\WordlePL.genruntimeconfig.cache
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\ref\WordlePL.dll
+E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\r8bn1zutvz-{0}-br5fu6zxby-br5fu6zxby.gz

@@ -28,7 +28,7 @@
     Do ustawienia UserSecrets: dotnet user-secrets set "ConnectionStrings:WordleDB" "Host=localhost;Port=5432;Database=WordleDB;Username=postgres;Password=TWOJE_HASLO"
     (w twoje hasło wpisz hasło do bazy danych PostgreSQL ustawione podczas instalacji)
     
-    Sprawdzanie na stronie czy sie udało połączyć z bazą danych : https://localhost:5013/api/wordspl
+    Sprawdzanie na stronie czy sie udało połączyć z bazą danych : http://localhost:5013/api/wordspl
     (ofc numer localhost może się różnić w zależności od konfiguracji projektu)
     -->
   </ItemGroup>

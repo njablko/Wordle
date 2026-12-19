@@ -104,6 +104,37 @@
         </div>
     </div>
 
+
+    <!-- EKRAN WYNIKÓW -->
+    <div id="result-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="modal-title">Koniec gry!</h2>
+
+            <div id="modal-banner">
+                <div id="modal-word-box" class="hidden">
+                    Prawidłowe słowo:
+                    <span id="modal-word"></span>
+                </div>
+            </div>
+
+            <div class="result-stats">
+                <h3>Twoje statystyki</h3>
+                <div id="modal-history-list">
+                    <p>Tu pojawią się statystyki gry.</p>
+                </div>
+            </div>
+
+            <button id="modal-play-again" onclick="playAgainFromModal()">
+                Zagraj ponownie
+            </button>
+
+            <button onclick="closeResultModal()">
+                Zamknij
+            </button>
+        </div>
+    </div>
+
+
 </div>
 <script src="script.js" charset="utf-8"></script>
 </body>

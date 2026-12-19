@@ -245,3 +245,54 @@ body {
 /* Po odswiezeniu na ekranie gry: bez migniecia menu */
 .in-game #menu { display: none; }
 .in-game #game { display: flex; }
+
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    color: #222;
+    padding: 30px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+}
+
+.modal-content h2 {
+    margin-top: 0;
+}
+
+.result-stats {
+    margin: 20px 0;
+}
+
+.modal-content button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#modal-banner.is-win {
+    color: green;
+}
+
+#modal-banner.is-loss {
+    color: crimson;
+}
+
+.hidden {
+    display: none !important;
+}
