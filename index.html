@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Wordle</title>
+    <link rel="icon" href="data:,">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
@@ -11,8 +12,6 @@
     <script>
     if (sessionStorage.getItem('screen') === 'game') {
         document.documentElement.classList.add('in-game');
-    } else if (sessionStorage.getItem('screen') === 'multiplayer') {
-        document.documentElement.classList.add('in-multiplayer');
     }
     try {
         const savedSettings = JSON.parse(localStorage.getItem('wordleSettings')) || {};
@@ -25,7 +24,6 @@
 <body>
 <div class="container">
 
-    <!-- Ikonka logowania w prawym górnym rogu -->
     <button id="login-btn" class="login-btn" type="button" onclick="openAuthModal()" aria-label="Logowanie" title="Zaloguj się">
         👤
     </button>
@@ -36,57 +34,22 @@
         <div class="divider"><span>✦</span></div>
 
         <button class="menu-btn" type="button" onclick="startGame()">
-            <span class="icon">👤</span> Singleplayer
-        </button>
-        <button class="menu-btn" type="button" onclick="openMultiplayer()">
-            <span class="icon">👥</span> Multiplayer
+            <span class="icon">🎮</span> Graj
         </button>
         <button class="menu-btn" type="button" onclick="openSettingsModal()">
             <span class="icon">⚙️</span> Ustawienia
         </button>
     </div>
 
-    <!-- Ekran Multiplayer -->
-    <div id="multiplayer" class="hidden">
-        <button class="menu-btn-game" type="button" onclick="showMenu()" aria-label="Powrót do menu">☰</button>
-        <h1 class="title">MULTIPLAYER</h1>
-
-        <div class="mp-box">
-            <div class="mp-row">
-                <label for="mp-rounds-input" class="setting-name">Liczba rund:</label>
-                <div class="length-picker">
-                    <button class="ctrl-btn" type="button" onclick="changeMpRounds(-1)" aria-label="Mniej rund">-</button>
-                    <div id="mp-rounds-input" class="number-box">3</div>
-                    <button class="ctrl-btn" type="button" onclick="changeMpRounds(1)" aria-label="Więcej rund">+</button>
-                </div>
-            </div>
-
-            <button class="menu-btn" type="button" onclick="createMpRoom()">Utwórz pokój</button>
-
-            <div class="mp-join">
-                <input id="mp-code-input" class="mp-input" type="text" maxlength="5" placeholder="Kod">
-                <button class="results" type="button" onclick="joinMpRoom()">Dołącz</button>
-            </div>
-
-            <p id="mp-status" class="auth-message hidden"></p>
-        </div>
-    </div>
-
     <!-- Ekran gry -->
     <div id="game" class="hidden">
-        <!-- Przycisk powrotu do menu -->
-        <button class="menu-btn-game" type="button" onclick="showMenu()" aria-label="Powrót do menu">☰</button>
+        <button id="game-menu-btn" class="menu-btn-game" type="button" onclick="toggleGameDrawer()" aria-label="Menu gry" aria-expanded="false" aria-controls="game-drawer">☰</button>
         <h1 class="title">WORDLE</h1>
 
-        <!-- Komunikat statusu (zamiast alert) -->
         <div id="game-toast" class="game-toast" aria-live="polite"></div>
-
-        <!-- Siatka gry -->
         <div id="board" class="board"></div>
 
-        <!-- Klawiatura -->
         <div id="keyboard" class="keyboard">
-            <!-- Rząd 1 -->
             <div class="keyboard-row">
                 <button class="key" type="button" data-key="Q">Q</button>
                 <button class="key" type="button" data-key="W">W</button>
@@ -99,7 +62,6 @@
                 <button class="key" type="button" data-key="O">O</button>
                 <button class="key" type="button" data-key="P">P</button>
             </div>
-            <!-- Rząd 2 -->
             <div class="keyboard-row">
                 <button class="key" type="button" data-key="A">A</button>
                 <button class="key" type="button" data-key="S">S</button>
@@ -111,7 +73,6 @@
                 <button class="key" type="button" data-key="K">K</button>
                 <button class="key" type="button" data-key="L">L</button>
             </div>
-            <!-- Rząd 3 -->
             <div class="keyboard-row">
                 <button class="key" type="button" data-key="Ą">Ą</button>
                 <button class="key" type="button" data-key="Ć">Ć</button>
@@ -123,7 +84,6 @@
                 <button class="key" type="button" data-key="Ź">Ź</button>
                 <button class="key" type="button" data-key="Ż">Ż</button>
             </div>
-            <!-- Rząd 4 -->
             <div class="keyboard-row">
                 <button class="key large" type="button" data-key="ENTER">ENTER</button>
                 <button class="key" type="button" data-key="Z">Z</button>
@@ -137,7 +97,6 @@
             </div>
         </div>
 
-        <!-- Panel sterowania -->
         <div class="controls">
             <div class="length-picker">
                 <button class="ctrl-btn" type="button" onclick="changeLength(-1)" aria-label="Zmniejsz długość słowa">-</button>
@@ -149,31 +108,40 @@
         </div>
     </div>
 
+    <!-- Wysuwane menu boczne w grze -->
+    <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+    <aside id="game-drawer" class="game-drawer" role="dialog" aria-modal="true" aria-label="Menu gry">
+        <div class="drawer-header">
+            <span class="drawer-title">WORDLE</span>
+            <button class="drawer-close" type="button" onclick="closeGameDrawer()" aria-label="Zamknij menu">✕</button>
+        </div>
+        <nav class="drawer-nav">
+            <button class="drawer-item" type="button" onclick="closeGameDrawer(); showMenu();">
+                <span class="drawer-icon">🏠</span>
+                <span>Menu główne</span>
+            </button>
+            <button class="drawer-item" type="button" onclick="closeGameDrawer(); openSettingsModal();">
+                <span class="drawer-icon">⚙️</span>
+                <span>Ustawienia</span>
+            </button>
+        </nav>
+    </aside>
+
     <!-- Okienko logowania -->
     <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <div class="modal-card auth-card">
             <button class="auth-close" type="button" onclick="closeAuthModal()" aria-label="Zamknij">✕</button>
-
             <h2 id="auth-title" class="auth-heading">Zaloguj się</h2>
-
             <div class="auth-perks-box">
                 <ul class="auth-perks-list">
-                    <li>
-                        <span class="auth-check" aria-hidden="true">✓</span>
-                        <span>Synchronizuj postępy między urządzeniami</span>
-                    </li>
-                    <li>
-                        <span class="auth-check" aria-hidden="true">✓</span>
-                        <span>Bądź spoko 😎</span>
-                    </li>
+                    <li><span class="auth-check" aria-hidden="true">✓</span><span>Synchronizuj postępy między urządzeniami</span></li>
+                    <li><span class="auth-check" aria-hidden="true">✓</span><span>Bądź spoko 😎</span></li>
                 </ul>
             </div>
-
-            <button id="google-signin-btn" class="google-signin-btn" type="button">
+            <button id="google-signin-btn" class="google-signin-btn" type="button" onclick="handleGoogleSignIn()">
                 <span class="google-g" aria-hidden="true">G</span>
                 <span>Zaloguj się przez Google</span>
             </button>
-
             <p id="auth-message" class="auth-message hidden" role="alert"></p>
         </div>
     </div>
@@ -213,7 +181,6 @@
 
             <div class="modal-body">
                 <div class="settings-list">
-                    <!-- Motyw -->
                     <div class="setting-item">
                         <div class="setting-info">
                             <span class="setting-name" id="setting-theme-name">Ciemny motyw</span>
@@ -225,7 +192,6 @@
                         </label>
                     </div>
 
-                    <!-- Dźwięki -->
                     <div class="setting-item">
                         <div class="setting-info">
                             <span class="setting-name">Efekty dźwiękowe</span>
@@ -237,7 +203,6 @@
                         </label>
                     </div>
 
-                    <!-- Głośność -->
                     <div class="setting-item" id="volume-setting-row">
                         <div class="setting-info">
                             <span class="setting-name">Głośność dźwięków</span>
