@@ -23,39 +23,44 @@ public class GameController : ControllerBase
 
     // Rozpoczęcie nowej gry
     [HttpPost("new")]
-    public async Task<IActionResult> NewGame()
+    [HttpPost("new")]
+    public async Task<IActionResult> NewGame([FromBody] NewGameRequest request)
     {
-        // Pobieramy aktywne słowa trzy-literowe
+        if (request.Length < 3 || request.Length > 8)
+        {
+            return BadRequest(new
+            {
+                message = "Długość słowa musi wynosić od 3 do 8 liter."
+            });
+        }
+
         var words = await _context.Words
-            .Where(w => w.IsActive && w.Length == 3)
+            .Where(w => w.IsActive && w.Length == request.Length)
             .Select(w => w.WordText)
             .ToListAsync();
 
-        // Sprawdza, czy istnieją słowa do losowania
         if (words.Count == 0)
         {
             return StatusCode(500, new
             {
-                message = "Brak aktywnych słów trzy-literowych w bazie."
+                message = $"Brak aktywnych słów {request.Length}-literowych w bazie."
             });
         }
 
-        // Losuje słowo
         string secretWord = words[Random.Shared.Next(words.Count)];
 
-        // Tworzyy identyfikator gry
         Guid gameId = Guid.NewGuid();
 
-        // Zapisuje wylosowane słowo
         Games[gameId] = secretWord;
-        Console.WriteLine($"Utworzono grę: {gameId}");
-    Console.WriteLine($"Liczba gier: {Games.Count}");
 
-        // Zwraca identyfikator gry
+        Console.WriteLine($"Utworzono grę: {gameId}");
+        Console.WriteLine($"Długość słowa: {request.Length}");
+        Console.WriteLine($"Liczba gier: {Games.Count}");
+
         return Ok(new
         {
             gameId = gameId,
-            length = 3
+            length = request.Length
         });
     }
 
@@ -78,25 +83,25 @@ public class GameController : ControllerBase
         string guess = request.Guess.Trim().ToUpperInvariant();
 
         // Sprawdza długość słowa
-        if (guess.Length != 3)
+        if (guess.Length != secretWord.Length)
         {
             return BadRequest(new
             {
-                message = "Słowo musi mieć 3 litery."
+                message = $"Słowo musi mieć {secretWord.Length} liter."
             });
         }
 
          // Tablica statusów dla trzech liter
-        string[] statuses = { "absent", "absent", "absent" };
+        string[] statuses = Enumerable.Repeat("absent", guess.Length).ToArray();
 
         // Rozbija wylosowane słowo na pojedyncze litery
         char[] targetLetters = secretWord.ToCharArray();
 
         // Zapamiętuje, które litery zostały już wykorzystane
-        bool[] used = new bool[3];
+        bool[] used = new bool[guess.Length];
 
         // Szuka liter na właściwych pozycjach
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < guess.Length; i++)
         {
             if (guess[i] == targetLetters[i])
             {
@@ -107,12 +112,12 @@ public class GameController : ControllerBase
 
         // Szuka liter, które są w słowie,
         // ale znajdują się na innych pozycjach
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < guess.Length; i++)
         {
             if (statuses[i] == "correct")
                 continue;
 
-            for (int j = 0; j < 3; j++)
+            for (int j = 0; j < targetLetters.Length; j++)
             {
                 if (!used[j] && guess[i] == targetLetters[j])
                 {
@@ -151,4 +156,10 @@ public class GuessRequest
 
     [JsonPropertyName("isLastAttempt")]
     public bool IsLastAttempt { get; set; }
+}
+
+public class NewGameRequest
+{
+    [JsonPropertyName("length")]
+    public int Length { get; set; }
 }
