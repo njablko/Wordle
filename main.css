@@ -19,21 +19,23 @@
 }
 
 html.light-theme {
-    --bg-main: #f4f6f9;
+    --bg-main: #eef2f7;
     --bg-surface: #ffffff;
-    --bg-elevated: #e4e8ee;
-    --border-color: #cbd2dc;
-    --text-main: #181a1f;
-    --text-muted: #5c6470;
-    --text-dim: #8892a0;
-    --accent: #009ec2;
-    --accent-hover: #007f9c;
+    --bg-elevated: #dfe6ef;
+    --border-color: #b4c0cf;
+    --text-main: #12151a;
+    --text-muted: #4b5565;
+    --text-dim: #6b7688;
+    --accent: #0084a8;
+    --accent-hover: #006885;
     --accent-text: #ffffff;
-    --key-bg: #d3d8e0;
-    --key-hover: #bec5d0;
-    --key-absent-bg: #9aa2ae;
-    --key-absent-text: #ffffff;
-    --color-absent: #87909c;
+    --key-bg: #cbd3df;
+    --key-hover: #b8c2d1;
+    --key-absent-bg: #9aa5b4;
+    --key-absent-text: #2c333d;
+    --color-correct: #238636;
+    --color-present: #b58900;
+    --color-absent: #7c8796;
 }
 
 * { box-sizing: border-box; }
@@ -566,6 +568,17 @@ html.in-game #game { display: flex; }
 
 .modal-btn:hover { background-color: var(--accent-hover); }
 
+.modal-btn--secondary {
+    background-color: var(--bg-elevated);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+.modal-btn--secondary:hover {
+    background-color: var(--bg-surface);
+    border-color: var(--accent);
+}
+
 .settings-list { display: flex; flex-direction: column; gap: 8px; }
 
 .setting-item {
@@ -612,6 +625,39 @@ html.in-game #game { display: flex; }
 .switch input:checked + .slider::before { transform: translateX(22px); background-color: var(--accent-text); }
 
 .volume-slider { width: 120px; cursor: pointer; accent-color: var(--accent); }
+
+/* Lepszy kontrast i głębia w jasnym motywie */
+html.light-theme .modal-backdrop {
+    background: rgba(18, 21, 26, 0.48);
+}
+
+html.light-theme .modal-card {
+    box-shadow: 0 18px 42px rgba(18, 21, 26, 0.18);
+}
+
+html.light-theme .game-drawer {
+    box-shadow: 16px 0 36px rgba(18, 21, 26, 0.14);
+}
+
+html.light-theme .tile {
+    box-shadow: inset 0 -2px 0 rgba(18, 21, 26, 0.08);
+}
+
+html.light-theme .tile.is-correct,
+html.light-theme .tile.is-present,
+html.light-theme .tile.is-absent {
+    box-shadow: none;
+}
+
+html.light-theme .key {
+    box-shadow: 0 2px 0 rgba(18, 21, 26, 0.14);
+}
+
+html.light-theme .modal-btn--secondary {
+    background-color: #d6dfea;
+    border-color: #9aa8ba;
+    color: #12151a;
+}
 
 @media (max-width: 520px) {
     .container { padding: 12px 8px; }

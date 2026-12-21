@@ -274,6 +274,16 @@ function areAllLengthsCompleted() {
     return getCompletedLengthsCount() === (MAX_LENGTH - MIN_LENGTH + 1);
 }
 
+function getNextUncompletedLength(fromLength = currentLength) {
+    for (let len = fromLength + 1; len <= MAX_LENGTH; len++) {
+        if (!isLengthCompleted(len)) return len;
+    }
+    for (let len = MIN_LENGTH; len <= fromLength; len++) {
+        if (!isLengthCompleted(len)) return len;
+    }
+    return null;
+}
+
 function resetAllBoardsAndStats() {
     const currentStreak = getStats().streak;
     localStorage.removeItem('wordleBoards');
@@ -582,14 +592,21 @@ function renderStats(stats, targetLength = currentLength) {
 
 function openResultModal({ title, variant = 'neutral', secretWord = null, targetLength = currentLength }) {
     closeGameDrawer();
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+    }
+
     const stats = getStats();
     const bannerEl = document.getElementById('modal-banner');
     const wordBoxEl = document.getElementById('modal-word-box');
     const wordEl = document.getElementById('modal-word');
-    const actionBtnEl = document.getElementById('modal-play-again');
+    const nextBtnEl = document.getElementById('modal-next');
+    const playAgainBtnEl = document.getElementById('modal-play-again');
     const titleEl = document.getElementById('modal-title');
     const modalEl = document.getElementById('result-modal');
+
     const allCompleted = areAllLengthsCompleted();
+    const isEndOfRound = variant === 'win' || variant === 'loss';
 
     if (titleEl) titleEl.innerText = title;
     if (bannerEl) {
@@ -603,14 +620,31 @@ function openResultModal({ title, variant = 'neutral', secretWord = null, target
     }
 
     renderStats(stats, targetLength);
-    if (actionBtnEl) {
-        actionBtnEl.innerText = 'Zagraj ponownie';
-        actionBtnEl.classList.toggle('hidden', !allCompleted);
+
+    if (nextBtnEl) {
+        nextBtnEl.innerText = 'Następne';
+        nextBtnEl.classList.toggle('hidden', !isEndOfRound || allCompleted);
     }
+
+    if (playAgainBtnEl) {
+        playAgainBtnEl.innerText = 'Zagraj ponownie';
+        playAgainBtnEl.classList.toggle('hidden', !allCompleted);
+    }
+
     modalEl?.classList.remove('hidden');
 }
 
 function closeResultModal() { document.getElementById('result-modal')?.classList.add('hidden'); }
+
+function goToNextWordFromModal() {
+    const nextLength = getNextUncompletedLength(currentLength);
+    closeResultModal();
+    if (nextLength === null) return;
+
+    playSound('type');
+    setWordLength(nextLength, true);
+    startGame();
+}
 
 function playAgainFromModal() {
     if (!areAllLengthsCompleted()) { closeResultModal(); return; }
@@ -626,6 +660,15 @@ document.addEventListener('keydown', (e) => {
             const el = document.getElementById(id);
             if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
         });
+        return;
+    }
+
+    const resultModalOpen = Boolean(
+        document.getElementById('result-modal') &&
+        !document.getElementById('result-modal').classList.contains('hidden')
+    );
+    if (resultModalOpen && e.key === 'Enter') {
+        e.preventDefault();
         return;
     }
 
