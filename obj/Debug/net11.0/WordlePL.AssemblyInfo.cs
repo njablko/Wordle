@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WordlePL")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a8593e454e49843810f93bfa2b40dbe39140592b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b9b22aa004b3a5e7bb00278383d34766b56442bd")]
 [assembly: System.Reflection.AssemblyProductAttribute("WordlePL")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WordlePL")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

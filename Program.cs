@@ -26,6 +26,15 @@ using (var scope = app.Services.CreateScope())
 
     await WordImporter.ImportWords(context);
 }
+
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<WordleDbContext>();
+
+    await WordlePL.AnswerWordImporter.ImportWords(context);
+}
 */
 
 app.Run();
