@@ -63,13 +63,15 @@ public class GameController : ControllerBase
         });
     }
 
+    
     // Sprawdzanie słowa gracza
     [HttpPost("check")]
-    public IActionResult CheckWord([FromBody] GuessRequest request)
+    public async Task<IActionResult> CheckWord([FromBody] GuessRequest request)
     {
         Console.WriteLine($"Otrzymane GameId: {request.GameId}");
         Console.WriteLine($"Liczba gier na serwerze: {Games.Count}");
-        // Sprawdza czy gra istnieje
+
+        // Sprawdza, czy gra istnieje
         if (!Games.TryGetValue(request.GameId, out string? secretWord))
         {
             return BadRequest(new
@@ -90,7 +92,23 @@ public class GameController : ControllerBase
             });
         }
 
-         // Tablica statusów dla trzech liter
+        // Sprawdza, czy słowo istnieje w tabeli ValidWords
+        bool isValidWord = await _context.ValidWords
+            .AnyAsync(w => w.WordText == guess && w.Length == guess.Length);
+
+        Console.WriteLine($"Sprawdzane słowo: {guess}");
+        Console.WriteLine($"Długość: {guess.Length}");
+        Console.WriteLine($"Czy znaleziono: {isValidWord}");
+
+        if (!isValidWord)
+        {
+            return BadRequest(new
+            {
+                message = "Tego słowa nie ma w słowniku!"
+            });
+        }
+
+        // Tablica statusów liter
         string[] statuses = Enumerable.Repeat("absent", guess.Length).ToArray();
 
         // Rozbija wylosowane słowo na pojedyncze litery
@@ -109,8 +127,7 @@ public class GameController : ControllerBase
             }
         }
 
-        // Szuka liter, które są w słowie,
-        // ale znajdują się na innych pozycjach
+        // Szuka liter na innych pozycjach
         for (int i = 0; i < guess.Length; i++)
         {
             if (statuses[i] == "correct")
@@ -136,12 +153,12 @@ public class GameController : ControllerBase
             isWin = isWin,
             statuses = statuses,
 
-            // Ujawnia hasło po wygranej
             targetWord = (isWin || request.IsLastAttempt)
                 ? secretWord
                 : null
         });
     }
+
 }
 
 // Dane otrzymywane

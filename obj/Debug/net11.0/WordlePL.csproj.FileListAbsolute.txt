@@ -179,4 +179,4 @@ E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\WordlePL.genruntimeconfig.cache
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\ref\WordlePL.dll
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\7tvo5vowgs-{0}-d1llbfguo1-d1llbfguo1.gz
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\2whrmvywln-{0}-u7o6i279er-u7o6i279er.gz
-E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\r8bn1zutvz-{0}-xlk4fl46eg-xlk4fl46eg.gz
+E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\r8bn1zutvz-{0}-pdvqfsycpu-pdvqfsycpu.gz

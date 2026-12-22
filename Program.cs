@@ -1,5 +1,6 @@
 using WordlePL.Data;
 using Microsoft.EntityFrameworkCore;
+using WordlePL;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers(); // Obsługa kontrolerów API
@@ -16,5 +17,15 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 // Obsługa żądań kierowanych do kontrolerów API
 app.MapControllers();
+
+/* Tymczasowy import słownika
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<WordleDbContext>();
+
+    await WordImporter.ImportWords(context);
+}
+*/
 
 app.Run();

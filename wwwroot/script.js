@@ -488,9 +488,19 @@ async function evaluateGuess(guess, isLastAttempt) {
     console.log("ODPOWIEDŹ CHECK:", text);
 
     if (!response.ok) {
-        throw new Error(text || "Błąd API check");
-    }
+        let errorData;
 
+        try {
+            errorData = JSON.parse(text);
+        } catch {
+            errorData = { message: text };
+        }
+
+        const error = new Error(errorData.message || "Błąd API check");
+        error.status = response.status;
+
+        throw error;
+    }
     return JSON.parse(text);
 }
 
@@ -538,8 +548,26 @@ async function handleInput(key) {
             }
         } catch (error) {
             console.error("BŁĄD SPRAWDZANIA SŁOWA:", error);
-            showToast('Błąd połączenia z serwerem');
-            playSound('error');
+
+            if (error.message === "Tego słowa nie ma w słowniku!") {
+
+                // Czyści aktualny wiersz
+                guessedWordGrid[currentRow] = Array(currentLength).fill('');
+
+                // Przywraca możliwość wpisywania liter
+                currentCol = 0;
+
+                updateBoardUI();
+                saveCurrentBoardState();
+
+                showToast("Tego słowa nie ma w słowniku!");
+                shakeCurrentRow();
+                playSound('error');
+
+            } else {
+                showToast(error.message || 'Błąd połączenia z serwerem');
+                playSound('error');
+            }
         } finally {
             isSubmitting = false;
         }
