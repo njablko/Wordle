@@ -1,139 +1,236 @@
 <!DOCTYPE html>
-<html lang='pl'>
+<html lang="pl">
 <head>
-    <meta charset='utf-8'>
-    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Wordle</title>
-    <link rel='stylesheet' href='main.css'>
+    <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
     <script>
     if (sessionStorage.getItem('screen') === 'game') {
         document.documentElement.classList.add('in-game');
     }
+    try {
+        const savedSettings = JSON.parse(localStorage.getItem('wordleSettings')) || {};
+        if (savedSettings.theme === 'light') {
+            document.documentElement.classList.add('light-theme');
+        }
+    } catch (e) {}
     </script>
 </head>
 <body>
 <div class="container">
+
+    <button id="login-btn" class="login-btn" type="button" onclick="openAuthModal()" aria-label="Logowanie" title="Zaloguj się">
+        👤
+    </button>
 
     <!-- Menu -->
     <div id="menu">
         <h1 class="title">MENU</h1>
         <div class="divider"><span>✦</span></div>
 
-        <button class="menu-btn" onclick="startGame()">
-            <span class="icon">👤</span> Singleplayer
+        <button class="menu-btn" type="button" onclick="startGame()">
+            <span class="icon">🎮</span> Graj
         </button>
-        <button class="menu-btn">
-            <span class="icon">👥</span> Multiplayer
-        </button>
-        <button class="menu-btn">
+        <button class="menu-btn" type="button" onclick="openSettingsModal()">
             <span class="icon">⚙️</span> Ustawienia
         </button>
     </div>
 
     <!-- Ekran gry -->
     <div id="game" class="hidden">
-        <!-- Przycisk powrotu do menu -->
-        <button class="menu-btn-game" onclick="showMenu()">☰</button>
+        <button id="game-menu-btn" class="menu-btn-game" type="button" onclick="toggleGameDrawer()" aria-label="Menu gry" aria-expanded="false" aria-controls="game-drawer">☰</button>
         <h1 class="title">WORDLE</h1>
 
-        <!-- Siatka gry -->
+        <div id="game-toast" class="game-toast" aria-live="polite"></div>
         <div id="board" class="board"></div>
 
-        <!-- Klawiatura -->
         <div id="keyboard" class="keyboard">
-            <!-- Rzad 1 -->
             <div class="keyboard-row">
-                <button class="key" data-key="Q">Q</button>
-                <button class="key" data-key="W">W</button>
-                <button class="key" data-key="E">E</button>
-                <button class="key" data-key="R">R</button>
-                <button class="key" data-key="T">T</button>
-                <button class="key" data-key="Y">Y</button>
-                <button class="key" data-key="U">U</button>
-                <button class="key" data-key="I">I</button>
-                <button class="key" data-key="O">O</button>
-                <button class="key" data-key="P">P</button>
+                <button class="key" type="button" data-key="Q">Q</button>
+                <button class="key" type="button" data-key="W">W</button>
+                <button class="key" type="button" data-key="E">E</button>
+                <button class="key" type="button" data-key="R">R</button>
+                <button class="key" type="button" data-key="T">T</button>
+                <button class="key" type="button" data-key="Y">Y</button>
+                <button class="key" type="button" data-key="U">U</button>
+                <button class="key" type="button" data-key="I">I</button>
+                <button class="key" type="button" data-key="O">O</button>
+                <button class="key" type="button" data-key="P">P</button>
             </div>
-            <!-- Rzad 2 -->
             <div class="keyboard-row">
-                <button class="key" data-key="A">A</button>
-                <button class="key" data-key="S">S</button>
-                <button class="key" data-key="D">D</button>
-                <button class="key" data-key="F">F</button>
-                <button class="key" data-key="G">G</button>
-                <button class="key" data-key="H">H</button>
-                <button class="key" data-key="J">J</button>
-                <button class="key" data-key="K">K</button>
-                <button class="key" data-key="L">L</button>
+                <button class="key" type="button" data-key="A">A</button>
+                <button class="key" type="button" data-key="S">S</button>
+                <button class="key" type="button" data-key="D">D</button>
+                <button class="key" type="button" data-key="F">F</button>
+                <button class="key" type="button" data-key="G">G</button>
+                <button class="key" type="button" data-key="H">H</button>
+                <button class="key" type="button" data-key="J">J</button>
+                <button class="key" type="button" data-key="K">K</button>
+                <button class="key" type="button" data-key="L">L</button>
             </div>
-            <!-- Rzad 3 -->
             <div class="keyboard-row">
-                <button class="key" data-key="Ą">Ą</button>
-                <button class="key" data-key="Ć">Ć</button>
-                <button class="key" data-key="Ę">Ę</button>
-                <button class="key" data-key="Ł">Ł</button>
-                <button class="key" data-key="Ń">Ń</button>
-                <button class="key" data-key="Ó">Ó</button>
-                <button class="key" data-key="Ś">Ś</button>
-                <button class="key" data-key="Ź">Ź</button>
-                <button class="key" data-key="Ż">Ż</button>
+                <button class="key" type="button" data-key="Ą">Ą</button>
+                <button class="key" type="button" data-key="Ć">Ć</button>
+                <button class="key" type="button" data-key="Ę">Ę</button>
+                <button class="key" type="button" data-key="Ł">Ł</button>
+                <button class="key" type="button" data-key="Ń">Ń</button>
+                <button class="key" type="button" data-key="Ó">Ó</button>
+                <button class="key" type="button" data-key="Ś">Ś</button>
+                <button class="key" type="button" data-key="Ź">Ź</button>
+                <button class="key" type="button" data-key="Ż">Ż</button>
             </div>
-            <!-- Rzad 4 -->
             <div class="keyboard-row">
-                <button class="key large" data-key="ENTER">ENTER</button>
-                <button class="key" data-key="Z">Z</button>
-                <button class="key" data-key="X">X</button>
-                <button class="key" data-key="C">C</button>
-                <button class="key" data-key="V">V</button>
-                <button class="key" data-key="B">B</button>
-                <button class="key" data-key="N">N</button>
-                <button class="key" data-key="M">M</button>
-                <button class="key large" data-key="BACKSPACE">⌫</button>
+                <button class="key large" type="button" data-key="ENTER">ENTER</button>
+                <button class="key" type="button" data-key="Z">Z</button>
+                <button class="key" type="button" data-key="X">X</button>
+                <button class="key" type="button" data-key="C">C</button>
+                <button class="key" type="button" data-key="V">V</button>
+                <button class="key" type="button" data-key="B">B</button>
+                <button class="key" type="button" data-key="N">N</button>
+                <button class="key" type="button" data-key="M">M</button>
+                <button class="key large" type="button" data-key="BACKSPACE">⌫</button>
             </div>
         </div>
 
-        <!-- Panel sterowania -->
         <div class="controls">
             <div class="length-picker">
-                <button class="ctrl-btn" onclick="changeLength(-1)">-</button>
+                <button class="ctrl-btn" type="button" onclick="changeLength(-1)" aria-label="Zmniejsz długość słowa">-</button>
                 <div class="number-box" id="word-length">3</div>
-                <button class="ctrl-btn" onclick="changeLength(1)">+</button>
+                <button class="ctrl-btn" type="button" onclick="changeLength(1)" aria-label="Zwiększ długość słowa">+</button>
             </div>
 
-            <button class="results" onclick="showResults()">Wyniki</button>
+            <button class="results" type="button" onclick="showResults()">Wyniki</button>
         </div>
     </div>
 
-
-    <!-- EKRAN WYNIKÓW -->
-    <div id="result-modal" class="modal hidden">
-        <div class="modal-content">
-            <h2 id="modal-title">Koniec gry!</h2>
-
-            <div id="modal-banner">
-                <div id="modal-word-box" class="hidden">
-                    Prawidłowe słowo:
-                    <span id="modal-word"></span>
-                </div>
-            </div>
-
-            <div class="result-stats">
-                <h3>Twoje statystyki</h3>
-                <div id="modal-history-list">
-                    <p>Tu pojawią się statystyki gry.</p>
-                </div>
-            </div>
-
-            <button id="modal-play-again" onclick="playAgainFromModal()">
-                Zagraj ponownie
+    <!-- Wysuwane menu boczne w grze -->
+    <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+    <aside id="game-drawer" class="game-drawer" role="dialog" aria-modal="true" aria-label="Menu gry">
+        <div class="drawer-header">
+            <span class="drawer-title">WORDLE</span>
+            <button class="drawer-close" type="button" onclick="closeGameDrawer()" aria-label="Zamknij menu">✕</button>
+        </div>
+        <nav class="drawer-nav">
+            <button class="drawer-item" type="button" onclick="closeGameDrawer(); showMenu();">
+                <span class="drawer-icon">🏠</span>
+                <span>Menu główne</span>
             </button>
-
-            <button onclick="closeResultModal()">
-                Zamknij
+            <button class="drawer-item" type="button" onclick="closeGameDrawer(); openSettingsModal();">
+                <span class="drawer-icon">⚙️</span>
+                <span>Ustawienia</span>
             </button>
+        </nav>
+    </aside>
+
+    <!-- Okienko logowania -->
+    <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div class="modal-card auth-card">
+            <button class="auth-close" type="button" onclick="closeAuthModal()" aria-label="Zamknij">✕</button>
+            <h2 id="auth-title" class="auth-heading">Zaloguj się</h2>
+            <div class="auth-perks-box">
+                <ul class="auth-perks-list">
+                    <li><span class="auth-check" aria-hidden="true">✓</span><span>Synchronizuj postępy między urządzeniami</span></li>
+                    <li><span class="auth-check" aria-hidden="true">✓</span><span>Bądź spoko 😎</span></li>
+                </ul>
+            </div>
+            <button id="google-signin-btn" class="google-signin-btn" type="button" onclick="handleGoogleSignIn()">
+                <span class="google-g" aria-hidden="true">G</span>
+                <span>Zaloguj się przez Google</span>
+            </button>
+            <p id="auth-message" class="auth-message hidden" role="alert"></p>
         </div>
     </div>
 
+    <!-- Okienko wyników -->
+    <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div id="modal-banner" class="modal-banner is-neutral">
+                <button class="modal-close" type="button" onclick="closeResultModal()" aria-label="Zamknij">✕</button>
+                <h2 id="modal-title" class="modal-title">Wyniki</h2>
+            </div>
+
+            <div class="modal-body">
+                <div id="modal-word-box" class="modal-word-box hidden">
+                    <span class="modal-word-label">Słowo:</span>
+                    <span id="modal-word" class="modal-word"></span>
+                </div>
+
+                <div class="modal-panel">
+                    <div id="modal-history-list" class="modal-history-list"></div>
+                </div>
+
+                <button id="modal-next" class="modal-btn modal-btn--secondary hidden" type="button" onclick="goToNextWordFromModal()">
+                    Następne
+                </button>
+
+                <button id="modal-play-again" class="modal-btn hidden" type="button" onclick="playAgainFromModal()">
+                    Zagraj ponownie
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Okienko ustawień -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-card">
+            <div class="modal-banner is-neutral">
+                <button class="modal-close" type="button" onclick="closeSettingsModal()" aria-label="Zamknij">✕</button>
+                <h2 id="settings-title" class="modal-title">Ustawienia</h2>
+            </div>
+
+            <div class="modal-body">
+                <div class="settings-list">
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-name" id="setting-theme-name">Ciemny motyw</span>
+                            <span class="setting-desc" id="setting-theme-desc">Przełącz na jasny</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="setting-theme" onchange="toggleThemeSetting(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-name">Efekty dźwiękowe</span>
+                            <span class="setting-desc">Dźwięki klawiszy i wyników</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="setting-sound" onchange="toggleSoundSetting(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item" id="volume-setting-row">
+                        <div class="setting-info">
+                            <span class="setting-name">Głośność dźwięków</span>
+                            <span class="setting-desc" id="setting-volume-value">100%</span>
+                        </div>
+                        <input
+                            type="range"
+                            id="setting-volume"
+                            class="volume-slider"
+                            min="0"
+                            max="100"
+                            step="5"
+                            value="100"
+                            oninput="changeVolumeSetting(this.value)"
+                        >
+                    </div>
+                </div>
+
+                <button class="modal-btn" type="button" onclick="closeSettingsModal()">
+                    Gotowe
+                </button>
+            </div>
+        </div>
+    </div>
 
 </div>
 <script src="script.js" charset="utf-8"></script>

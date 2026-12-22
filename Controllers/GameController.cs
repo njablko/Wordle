@@ -23,7 +23,6 @@ public class GameController : ControllerBase
 
     // Rozpoczęcie nowej gry
     [HttpPost("new")]
-    [HttpPost("new")]
     public async Task<IActionResult> NewGame([FromBody] NewGameRequest request)
     {
         if (request.Length < 3 || request.Length > 8)
