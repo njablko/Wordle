@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <!-- Udostępnia narzędzia potrzebne podczas tworzenia i aktualizowania struktury bazy danych na podstawie klas C# -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -30,6 +32,13 @@
     
     Sprawdzanie na stronie czy sie udało połączyć z bazą danych : http://localhost:5013/api/wordspl
     (ofc numer localhost może się różnić w zależności od konfiguracji projektu)
+    
+    Do instalacji pakietów do obsługi kont, haseł, mechanizmu logowania i integracji z google
+    dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore
+    dotnet add package Microsoft.AspNetCore.Authentication.Google
+
+    dotnet user-secrets set "Authentication:Google:ClientId" "TWOJ_CLIENT_ID"
+    dotnet user-secrets set "Authentication:Google:ClientSecret" "TWOJ_CLIENT_SECRET"
     -->
   </ItemGroup>
 

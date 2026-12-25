@@ -7,12 +7,9 @@
     <link rel="icon" href="data:,">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="main.css">
     <script>
-    if (sessionStorage.getItem('screen') === 'game') {
-        document.documentElement.classList.add('in-game');
-    }
     try {
         const savedSettings = JSON.parse(localStorage.getItem('wordleSettings')) || {};
         if (savedSettings.theme === 'light') {
@@ -135,7 +132,7 @@
             <div class="auth-perks-box">
                 <ul class="auth-perks-list">
                     <li><span class="auth-check" aria-hidden="true">✓</span><span>Synchronizuj postępy między urządzeniami</span></li>
-                    <li><span class="auth-check" aria-hidden="true">✓</span><span>Bądź spoko 😎</span></li>
+                    <li><span class="auth-check" aria-hidden="true">✓</span><span>Bądź spoko ziomek 😎</span></li>
                 </ul>
             </div>
             <button id="google-signin-btn" class="google-signin-btn" type="button" onclick="handleGoogleSignIn()">

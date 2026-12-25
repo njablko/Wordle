@@ -7,6 +7,16 @@ const totalRows = 6;
 const LETTER_REGEX = /^[A-ZĄĆĘŁŃÓŚŹŻ]$/;
 const POLISH_REGEX = /^[ĄĆĘŁŃÓŚŹŻ]$/;
 
+// Czyszczenie dawnych kluczy stanu gry (zostają tylko ustawienia motywu/dźwięku)
+try {
+    localStorage.removeItem('wordleBoards');
+    localStorage.removeItem('wordleStats');
+    sessionStorage.removeItem('wordleGameIds');
+    sessionStorage.removeItem('gameId');
+    sessionStorage.removeItem('screen');
+    sessionStorage.removeItem('wordLength');
+} catch {}
+
 // Ustawienia użytkownika
 const DEFAULT_SETTINGS = { theme: 'dark', sound: true, volume: 100 };
 
@@ -22,7 +32,9 @@ function getSettings() {
 let appSettings = getSettings();
 
 function saveSettings() {
-    localStorage.setItem('wordleSettings', JSON.stringify(appSettings));
+    try {
+        localStorage.setItem('wordleSettings', JSON.stringify(appSettings));
+    } catch {}
 }
 
 function applySettingsToDOM() {
@@ -171,15 +183,15 @@ function changeVolumeSetting(value) {
     volumePreviewTimeout = setTimeout(() => playSound('type'), 80);
 }
 
-// Stan gry
+// Stan gry (wyłącznie w pamięci — znika po odświeżeniu i zamknięciu strony)
 function clampLength(value) {
     const parsed = parseInt(value, 10);
     if (Number.isNaN(parsed)) return MIN_LENGTH;
     return Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, parsed));
 }
 
-let currentLength = clampLength(sessionStorage.getItem('wordLength'));
-let currentGameId = sessionStorage.getItem('gameId');
+let currentLength = MIN_LENGTH;
+let currentGameId = null;
 let currentRow = 0;
 let currentCol = 0;
 let gameOver = false;
@@ -187,6 +199,10 @@ let isSubmitting = false;
 let guessedWordGrid = [];
 let rowStatusesGrid = [];
 let toastTimeout = null;
+
+const memoryBoards = {};
+const memoryGameIds = {};
+let memoryStats = { streak: 0, byLength: {} };
 
 function showToast(message) {
     const toastEl = document.getElementById('game-toast');
@@ -236,36 +252,24 @@ function isAnyModalOpen() {
     return modalOpen || drawerOpen;
 }
 
-function getBoardStorage() {
-    try {
-        const parsed = JSON.parse(localStorage.getItem('wordleBoards')) || {};
-        return (parsed && typeof parsed === 'object') ? parsed : {};
-    } catch { return {}; }
-}
-
 function saveCurrentBoardState() {
-    const boards = getBoardStorage();
-    boards[currentLength] = { length: currentLength, currentRow, currentCol, gameOver, guessedWordGrid, rowStatusesGrid };
-    localStorage.setItem('wordleBoards', JSON.stringify(boards));
-}
-
-function getGameIds() {
-    try {
-        return JSON.parse(sessionStorage.getItem('wordleGameIds')) || {};
-    } catch {
-        return {};
-    }
+    memoryBoards[currentLength] = {
+        length: currentLength,
+        currentRow,
+        currentCol,
+        gameOver,
+        guessedWordGrid: guessedWordGrid.map((row) => row.slice()),
+        rowStatusesGrid: rowStatusesGrid.map((row) => row.slice())
+    };
 }
 
 function saveGameId(length, gameId) {
-    const games = getGameIds();
-    games[length] = gameId;
-    sessionStorage.setItem('wordleGameIds', JSON.stringify(games));
+    memoryGameIds[length] = gameId;
 }
 
 function isLengthCompleted(length) {
     if (length === currentLength && gameOver) return true;
-    return Boolean(getBoardStorage()[length]?.gameOver);
+    return Boolean(memoryBoards[length]?.gameOver);
 }
 
 function getCompletedLengthsCount() {
@@ -288,23 +292,16 @@ function getNextUncompletedLength(fromLength = currentLength) {
     return null;
 }
 
-function resetAllBoardsAndStats() {
-    const currentStreak = getStats().streak;
-
-    // Usuwamy wszystkie zapisane plansze
-    localStorage.removeItem('wordleBoards');
-
-    // Usuwamy identyfikatory poprzednich gier
-    sessionStorage.removeItem('wordleGameIds');
-    sessionStorage.removeItem('gameId');
+function resetMemoryBoardsAndStats({ keepStreak = false } = {}) {
+    const currentStreak = keepStreak ? memoryStats.streak : 0;
+    Object.keys(memoryBoards).forEach((k) => delete memoryBoards[k]);
+    Object.keys(memoryGameIds).forEach((k) => delete memoryGameIds[k]);
     currentGameId = null;
-
-    // Resetujemy wyniki
-    saveStats({ streak: currentStreak, byLength: {} });
+    memoryStats = { streak: currentStreak, byLength: {} };
 }
 
 function loadBoardStateForLength(length) {
-    const saved = getBoardStorage()[length];
+    const saved = memoryBoards[length];
     if (!saved || !Array.isArray(saved.guessedWordGrid) || saved.guessedWordGrid.length !== totalRows) return false;
     if (!saved.guessedWordGrid.every((row) => Array.isArray(row) && row.length === length)) return false;
 
@@ -322,7 +319,7 @@ function loadBoardStateForLength(length) {
 async function startGame() {
     closeGameDrawer();
 
-    currentGameId = getGameIds()[currentLength] || null;
+    currentGameId = memoryGameIds[currentLength] || null;
 
     if (!currentGameId) {
         try {
@@ -335,25 +332,22 @@ async function startGame() {
             if (!response.ok) throw new Error('API error');
 
             const data = await response.json();
-
             currentGameId = data.gameId;
             saveGameId(currentLength, currentGameId);
-            sessionStorage.setItem('gameId', currentGameId);
-
         } catch (error) {
             console.error("Błąd uruchamiania gry:", error);
             currentGameId = null;
             showToast("Nie udało się połączyć z serwerem.");
             return;
-         }
-    } else {
-         sessionStorage.setItem('gameId', currentGameId);
+        }
     }
-    closeResultModal(); closeSettingsModal(); closeAuthModal();
+
+    closeResultModal();
+    closeSettingsModal();
+    closeAuthModal();
     document.getElementById('menu')?.classList.add('hidden');
     document.getElementById('game')?.classList.remove('hidden');
     document.documentElement.classList.add('in-game');
-    sessionStorage.setItem('screen', 'game');
 
     renderBoard(true);
     saveCurrentBoardState();
@@ -361,12 +355,12 @@ async function startGame() {
 
 function showMenu() {
     closeGameDrawer();
-    closeResultModal(); closeSettingsModal(); closeAuthModal();
+    closeResultModal();
+    closeSettingsModal();
+    closeAuthModal();
     document.getElementById('menu')?.classList.remove('hidden');
     document.getElementById('game')?.classList.add('hidden');
     document.documentElement.classList.remove('in-game');
-    sessionStorage.setItem('screen', 'menu');
-    sessionStorage.removeItem('gameId');
     currentGameId = null;
 }
 
@@ -463,8 +457,6 @@ function applyRowEvaluation(rowIndex, guess, statuses) {
     });
 }
 
-
-
 async function evaluateGuess(guess, isLastAttempt) {
     console.log("AKTUALNA DŁUGOŚĆ:", currentLength);
     console.log("AKTUALNE GAME ID:", currentGameId);
@@ -489,7 +481,6 @@ async function evaluateGuess(guess, isLastAttempt) {
 
     if (!response.ok) {
         let errorData;
-
         try {
             errorData = JSON.parse(text);
         } catch {
@@ -498,7 +489,6 @@ async function evaluateGuess(guess, isLastAttempt) {
 
         const error = new Error(errorData.message || "Błąd API check");
         error.status = response.status;
-
         throw error;
     }
     return JSON.parse(text);
@@ -550,20 +540,13 @@ async function handleInput(key) {
             console.error("BŁĄD SPRAWDZANIA SŁOWA:", error);
 
             if (error.message === "Tego słowa nie ma w słowniku!") {
-
-                // Czyści aktualny wiersz
                 guessedWordGrid[currentRow] = Array(currentLength).fill('');
-
-                // Przywraca możliwość wpisywania liter
                 currentCol = 0;
-
                 updateBoardUI();
                 saveCurrentBoardState();
-
                 showToast("Tego słowa nie ma w słowniku!");
                 shakeCurrentRow();
                 playSound('error');
-
             } else {
                 showToast(error.message || 'Błąd połączenia z serwerem');
                 playSound('error');
@@ -583,17 +566,7 @@ async function handleInput(key) {
 
 function setWordLength(newLength, restoreSaved = true) {
     currentLength = clampLength(newLength);
-    sessionStorage.setItem('wordLength', currentLength);
-
-    // Przywracamy ID gry dla wybranej długości
-    const games = getGameIds();
-    currentGameId = games[currentLength] || null;
-
-    if (currentGameId) {
-        sessionStorage.setItem('gameId', currentGameId);
-    } else {
-        sessionStorage.removeItem('gameId');
-    }
+    currentGameId = memoryGameIds[currentLength] || null;
 
     const lengthEl = document.getElementById('word-length');
     if (lengthEl) lengthEl.innerText = currentLength;
@@ -603,34 +576,21 @@ function setWordLength(newLength, restoreSaved = true) {
 
 function changeLength(direction) {
     const nextLength = currentLength + direction;
-
     if (nextLength < MIN_LENGTH || nextLength > MAX_LENGTH) return;
 
     playSound('type');
-
     setWordLength(nextLength, true);
-
     startGame();
 }
 
 function getStats() {
-    try {
-        const parsed = JSON.parse(localStorage.getItem('wordleStats')) || {};
-        return {
-            streak: Number.isFinite(Number(parsed.streak)) ? Math.max(0, parseInt(parsed.streak, 10)) : 0,
-            byLength: (parsed.byLength && typeof parsed.byLength === 'object') ? parsed.byLength : {}
-        };
-    } catch { return { streak: 0, byLength: {} }; }
+    return memoryStats;
 }
 
-function saveStats(stats) { localStorage.setItem('wordleStats', JSON.stringify(stats)); }
-
 function recordGameResult({ length, isWin, attempts, maxAttempts }) {
-    const stats = getStats();
-    stats.streak = isWin ? stats.streak + 1 : 0;
-    stats.byLength[length] = { length, isWin, attempts, maxAttempts };
-    saveStats(stats);
-    return stats;
+    memoryStats.streak = isWin ? memoryStats.streak + 1 : 0;
+    memoryStats.byLength[length] = { length, isWin, attempts, maxAttempts };
+    return memoryStats;
 }
 
 function renderStats(stats, targetLength = currentLength) {
@@ -717,11 +677,8 @@ async function playAgainFromModal() {
     }
 
     closeResultModal();
-
-    resetAllBoardsAndStats();
-
+    resetMemoryBoardsAndStats({ keepStreak: true });
     setWordLength(MIN_LENGTH, false);
-
     await startGame();
 }
 
@@ -782,9 +739,5 @@ setCurrentUser(getCurrentUser());
 const wordLengthEl = document.getElementById('word-length');
 if (wordLengthEl) wordLengthEl.innerText = currentLength;
 
-
-sessionStorage.setItem('screen', 'menu');
-sessionStorage.removeItem('gameId');
-currentGameId = null;
 document.documentElement.classList.remove('in-game');
 initGridState();

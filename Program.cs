@@ -1,40 +1,52 @@
 using WordlePL.Data;
+using WordlePL.Models;
 using Microsoft.EntityFrameworkCore;
-using WordlePL;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddControllers(); // Obsługa kontrolerów API
-var connectionString = builder.Configuration.GetConnectionString("WordleDB"); // Pobiera dane potrzebne do połączenia z bazą
 
-// Zarejestrowanie WordleDbContext i wskazanie, że ma używać PostgreSQL
+builder.Services.AddControllers();
+
+// Połączenie z PostgreSQL
+var connectionString = builder.Configuration.GetConnectionString("WordleDB");
+
 builder.Services.AddDbContext<WordleDbContext>(options =>
     options.UseNpgsql(connectionString));
 
+// Kontekst Identity do obsługi kont
+builder.Services.AddDbContext<IdentityDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+// Konfiguracja użytkowników i haseł
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+})
+.AddEntityFrameworkStores<IdentityDbContext>()
+.AddDefaultTokenProviders();
+
+// Logowanie przez Google
+builder.Services.AddAuthentication()
+    .AddGoogle(options =>
+    {
+        options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
+        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
+    });
+
 var app = builder.Build();
 
-// Udostępnienie plików strony internetowej
 app.UseDefaultFiles();
 app.UseStaticFiles();
-// Obsługa żądań kierowanych do kontrolerów API
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllers();
-
-/* Tymczasowy import słownika
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider
-        .GetRequiredService<WordleDbContext>();
-
-    await WordImporter.ImportWords(context);
-}
-
-
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider
-        .GetRequiredService<WordleDbContext>();
-
-    await WordlePL.AnswerWordImporter.ImportWords(context);
-}
-*/
 
 app.Run();

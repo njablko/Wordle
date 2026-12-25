@@ -8,6 +8,8 @@
     ".NETCoreApp,Version=v11.0": {
       "WordlePL/1.0.0": {
         "dependencies": {
+          "Microsoft.AspNetCore.Authentication.Google": "11.0.1",
+          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "11.0.1",
           "Microsoft.EntityFrameworkCore.Design": "11.0.1",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "11.0.0"
         },
@@ -21,6 +23,27 @@
             "assemblyVersion": "3.0.0.0",
             "fileVersion": "3.0.10.37104",
             "localPath": "Humanizer.dll"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.Authentication.Google/11.0.1": {
+        "runtime": {
+          "lib/net11.0/Microsoft.AspNetCore.Authentication.Google.dll": {
+            "assemblyVersion": "11.0.1.0",
+            "fileVersion": "11.0.126.57004",
+            "localPath": "Microsoft.AspNetCore.Authentication.Google.dll"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.Identity.EntityFrameworkCore/11.0.1": {
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.1"
+        },
+        "runtime": {
+          "lib/net11.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll": {
+            "assemblyVersion": "11.0.1.0",
+            "fileVersion": "11.0.126.57004",
+            "localPath": "Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll"
           }
         }
       },
@@ -585,6 +608,20 @@
       "sha512": "sha512-yZIhtw8sYuvsONzQbZxWpR60tMWYHXoo0DL6nyOqSFiU5POjBTSEyWFpTQtJEZuy+oqiYTXKXY/Mjx7KnqIQFw==",
       "path": "humanizer.core/3.0.10",
       "hashPath": "humanizer.core.3.0.10.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.Authentication.Google/11.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-3VPmVu/zhN0Y6GJOM6XNSpEYsRNdNifpDL2+KLx9U4vkiz74Pp0/DMiLgQxBvkJLtu9FN/7sT0huNKM+VIIgVA==",
+      "path": "microsoft.aspnetcore.authentication.google/11.0.1",
+      "hashPath": "microsoft.aspnetcore.authentication.google.11.0.1.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.Identity.EntityFrameworkCore/11.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-8gK23WIyYWa7EHuLWjvNuSort3YJle2nppR/JIPh4k7kcwmehl+caQhlD1EJKObr7JWMQ6/2GG4IgYBsIZhF/g==",
+      "path": "microsoft.aspnetcore.identity.entityframeworkcore/11.0.1",
+      "hashPath": "microsoft.aspnetcore.identity.entityframeworkcore.11.0.1.nupkg.sha512"
     },
     "Microsoft.Build.Framework/18.9.6": {
       "type": "package",
