@@ -148,16 +148,210 @@ function toggleGameDrawer() {
     else openGameDrawer();
 }
 
-// Logowanie (do podpięcia przez backend)
-function openAuthModal() { closeGameDrawer(); document.getElementById('auth-modal')?.classList.remove('hidden'); }
-function closeAuthModal() { document.getElementById('auth-modal')?.classList.add('hidden'); }
-function getCurrentUser() { return null; }
-function setCurrentUser(_user) {}
-function handleGoogleSignIn() {
+// ========================================
+// LOGOWANIE I REJESTRACJA
+// ========================================
+
+let currentUser = null;
+
+// Przełączanie widoków
+function showAuthView(view) {
+    document.getElementById('auth-login-view')?.classList.toggle('hidden', view !== 'login');
+    document.getElementById('auth-register-view')?.classList.toggle('hidden', view !== 'register');
+    document.getElementById('auth-account-view')?.classList.toggle('hidden', view !== 'account');
+
+    const message = document.getElementById('auth-message');
+    if (message) {
+        message.innerText = '';
+        message.classList.add('hidden');
+    }
+}
+
+// Komunikaty
+function showAuthMessage(message) {
     const msgEl = document.getElementById('auth-message');
     if (!msgEl) return;
-    msgEl.innerText = '';
-    msgEl.classList.add('hidden');
+
+    msgEl.innerText = message;
+    msgEl.classList.remove('hidden');
+}
+
+// Otwieranie okna
+function openAuthModal() {
+    closeGameDrawer();
+
+    showAuthView(currentUser ? 'account' : 'login');
+
+    document.getElementById('auth-modal')?.classList.remove('hidden');
+}
+
+// Zamykanie okna
+function closeAuthModal() {
+    document.getElementById('auth-modal')?.classList.add('hidden');
+}
+
+// Pobieranie aktualnego użytkownika
+function getCurrentUser() {
+    return currentUser;
+}
+
+// Aktualizacja informacji o użytkowniku
+function setCurrentUser(user) {
+    currentUser = user;
+
+    const loginBtn = document.getElementById('login-btn');
+    const emailEl = document.getElementById('account-email');
+
+    if (emailEl) {
+        emailEl.innerText = user?.email || '';
+    }
+
+    if (loginBtn) {
+        loginBtn.innerText = user ? '✓' : '👤';
+        loginBtn.title = user ? 'Moje konto' : 'Zaloguj się';
+        loginBtn.setAttribute('aria-label', user ? 'Moje konto' : 'Zaloguj się');
+    }
+}
+
+// Odczytywanie odpowiedzi API
+async function readAuthResponse(response) {
+    const text = await response.text();
+
+    try {
+        return text ? JSON.parse(text) : {};
+    } catch {
+        return { message: text || 'Nieznany błąd serwera.' };
+    }
+}
+
+// Sprawdzanie, czy użytkownik jest zalogowany
+async function loadCurrentUser() {
+    try {
+        const response = await fetch('/api/account/me', {
+            credentials: 'same-origin'
+        });
+
+        if (!response.ok) {
+            setCurrentUser(null);
+            return;
+        }
+
+        const user = await readAuthResponse(response);
+        setCurrentUser(user);
+
+    } catch (error) {
+        console.error('Błąd pobierania konta:', error);
+        setCurrentUser(null);
+    }
+}
+
+// LOGOWANIE EMAIL + HASŁO
+async function handleLogin(event) {
+    event.preventDefault();
+
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    try {
+        const response = await fetch('/api/account/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await readAuthResponse(response);
+
+        if (!response.ok) {
+            showAuthMessage(data.message || 'Nie udało się zalogować.');
+            return;
+        }
+
+        await loadCurrentUser();
+        closeAuthModal();
+
+        showToast('Zalogowano pomyślnie!');
+
+    } catch (error) {
+        console.error('Błąd logowania:', error);
+        showAuthMessage('Nie udało się połączyć z serwerem.');
+    }
+}
+
+// REJESTRACJA
+async function handleRegister(event) {
+    event.preventDefault();
+
+    const email = document.getElementById('register-email').value.trim();
+    const password = document.getElementById('register-password').value;
+
+    try {
+        const response = await fetch('/api/account/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await readAuthResponse(response);
+
+        if (!response.ok) {
+            const errors = Array.isArray(data.errors)
+                ? data.errors.join(' ')
+                : data.message;
+
+            showAuthMessage(errors || 'Nie udało się utworzyć konta.');
+            return;
+        }
+
+        await loadCurrentUser();
+        closeAuthModal();
+
+        showToast('Konto zostało utworzone!');
+
+    } catch (error) {
+        console.error('Błąd rejestracji:', error);
+        showAuthMessage('Nie udało się połączyć z serwerem.');
+    }
+}
+
+// LOGOWANIE GOOGLE
+function handleGoogleSignIn() {
+    window.location.href = '/api/account/google';
+}
+
+// WYLOGOWANIE
+async function handleLogout() {
+    try {
+        const response = await fetch('/api/account/logout', {
+            method: 'POST',
+            credentials: 'same-origin'
+        });
+
+        if (!response.ok) {
+            showAuthMessage('Nie udało się wylogować.');
+            return;
+        }
+
+        setCurrentUser(null);
+        showAuthView('login');
+        closeAuthModal();
+
+        showToast('Wylogowano pomyślnie!');
+
+    } catch (error) {
+        console.error('Błąd wylogowania:', error);
+        showAuthMessage('Nie udało się połączyć z serwerem.');
+    }
+}
+
+// Podłączenie formularzy
+function setupAuthForms() {
+    document.getElementById('login-form')
+        ?.addEventListener('submit', handleLogin);
+
+    document.getElementById('register-form')
+        ?.addEventListener('submit', handleRegister);
 }
 
 // Ustawienia
@@ -734,10 +928,13 @@ window.addEventListener('resize', () => {
 });
 
 applySettingsToDOM();
-setCurrentUser(getCurrentUser());
+
+setupAuthForms();
+loadCurrentUser();
 
 const wordLengthEl = document.getElementById('word-length');
 if (wordLengthEl) wordLengthEl.innerText = currentLength;
 
 document.documentElement.classList.remove('in-game');
 initGridState();
+

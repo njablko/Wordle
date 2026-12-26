@@ -15,12 +15,16 @@ namespace WordlePL.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
 
+        private readonly ILogger<AccountController> _logger;
+
         public AccountController(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager)
+            SignInManager<ApplicationUser> signInManager,
+            ILogger<AccountController> logger)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _logger = logger;
         }
 
         // REJESTRACJA
@@ -77,27 +81,57 @@ namespace WordlePL.Controllers
         [AllowAnonymous]
         public IActionResult GoogleLogin()
         {
-            var properties = new AuthenticationProperties
-            {
-                RedirectUri = Url.Action(nameof(GoogleCallback))
-            };
+            var redirectUrl = Url.Action(nameof(GoogleCallback));
 
-            return Challenge(properties, GoogleDefaults.AuthenticationScheme);
+            var properties =
+                _signInManager.ConfigureExternalAuthenticationProperties(
+                    "Google",
+                    redirectUrl
+                );
+
+            return Challenge(properties, "Google");
         }
 
-        // POWRÓT Z GOOGLE
         [HttpGet("google-callback")]
         [AllowAnonymous]
         public async Task<IActionResult> GoogleCallback()
         {
+            _logger.LogInformation("GoogleCallback: rozpoczęto obsługę logowania.");
+
+            var authResult = await HttpContext.AuthenticateAsync(
+                IdentityConstants.ExternalScheme
+            );
+
+            Console.WriteLine("EXTERNAL AUTH:");
+            Console.WriteLine($"Succeeded: {authResult.Succeeded}");
+            Console.WriteLine($"Ticket: {authResult.Ticket != null}");
+            Console.WriteLine($"Principal: {authResult.Principal != null}");
+            Console.WriteLine($"Failure: {authResult.Failure?.Message ?? "brak"}");
+
             var info = await _signInManager.GetExternalLoginInfoAsync();
+
+            Console.WriteLine("EXTERNAL LOGIN INFO:");
+            Console.WriteLine($"Info null: {info == null}");
+
+            if (info != null)
+            {
+                Console.WriteLine($"Login Provider: {info.LoginProvider}");
+                Console.WriteLine($"Provider Key: {info.ProviderKey}");
+                Console.WriteLine($"Email: {info.Principal.FindFirst(
+                    System.Security.Claims.ClaimTypes.Email)?.Value}");
+            }
 
             if (info == null)
             {
+                _logger.LogError("GoogleCallback: GetExternalLoginInfoAsync zwróciło null.");
                 return Redirect("/?googleLogin=failed");
             }
 
-            // Sprawdzenie, czy użytkownik już ma połączenie z Google
+            _logger.LogInformation(
+                "GoogleCallback: otrzymano dane dostawcy {Provider}.",
+                info.LoginProvider
+            );
+
             var result = await _signInManager.ExternalLoginSignInAsync(
                 info.LoginProvider,
                 info.ProviderKey,
@@ -106,18 +140,20 @@ namespace WordlePL.Controllers
 
             if (result.Succeeded)
             {
+                _logger.LogInformation("GoogleCallback: istniejący użytkownik zalogowany.");
                 return Redirect("/");
             }
 
-            // Pobranie emaila z konta Google
             var email = info.Principal.FindFirstValue(ClaimTypes.Email);
 
             if (string.IsNullOrEmpty(email))
             {
+                _logger.LogError("GoogleCallback: Google nie przekazało adresu email.");
                 return Redirect("/?googleLogin=failed");
             }
 
-            // Sprawdzenie, czy konto o takim emailu już istnieje
+            _logger.LogInformation("GoogleCallback: otrzymano email {Email}.", email);
+
             var user = await _userManager.FindByEmailAsync(email);
 
             if (user == null)
@@ -133,19 +169,38 @@ namespace WordlePL.Controllers
 
                 if (!createResult.Succeeded)
                 {
+                    foreach (var error in createResult.Errors)
+                    {
+                        _logger.LogError(
+                            "GoogleCallback: błąd tworzenia użytkownika: {Error}",
+                            error.Description
+                        );
+                    }
+
                     return Redirect("/?googleLogin=failed");
                 }
+
+                _logger.LogInformation("GoogleCallback: utworzono nowego użytkownika.");
             }
 
-            // Połączenie istniejącego konta z Google
             var addLoginResult = await _userManager.AddLoginAsync(user, info);
 
             if (!addLoginResult.Succeeded)
             {
+                foreach (var error in addLoginResult.Errors)
+                {
+                    _logger.LogError(
+                        "GoogleCallback: błąd AddLoginAsync: {Error}",
+                        error.Description
+                    );
+                }
+
                 return Redirect("/?googleLogin=failed");
             }
 
             await _signInManager.SignInAsync(user, isPersistent: true);
+
+            _logger.LogInformation("GoogleCallback: logowanie zakończone sukcesem.");
 
             return Redirect("/");
         }

@@ -124,22 +124,116 @@
         </nav>
     </aside>
 
-    <!-- Okienko logowania -->
+    <!-- Okienko logowania i rejestracji -->
     <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <div class="modal-card auth-card">
+
             <button class="auth-close" type="button" onclick="closeAuthModal()" aria-label="Zamknij">✕</button>
-            <h2 id="auth-title" class="auth-heading">Zaloguj się</h2>
-            <div class="auth-perks-box">
-                <ul class="auth-perks-list">
-                    <li><span class="auth-check" aria-hidden="true">✓</span><span>Synchronizuj postępy między urządzeniami</span></li>
-                    <li><span class="auth-check" aria-hidden="true">✓</span><span>Bądź spoko ziomek 😎</span></li>
-                </ul>
+
+            <!-- LOGOWANIE -->
+            <div id="auth-login-view">
+                <h2 id="auth-title" class="auth-heading">Zaloguj się</h2>
+
+                <form id="login-form" class="auth-form">
+                    <label for="login-email">Email</label>
+                    <input
+                        type="email"
+                        id="login-email"
+                        class="auth-input"
+                        placeholder="Twój adres email"
+                        autocomplete="username"
+                        required
+                    >
+
+                    <label for="login-password">Hasło</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        class="auth-input"
+                        placeholder="Twoje hasło"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button type="submit" class="modal-btn">
+                        Zaloguj się
+                    </button>
+                </form>
+
+                <div class="auth-perks-box">
+                    <ul class="auth-perks-list">
+                        <li><span class="auth-check">✓</span><span>Synchronizuj postępy między urządzeniami</span></li>
+                        <li><span class="auth-check">✓</span><span>Zapisuj swoje wyniki</span></li>
+                    </ul>
+                </div>
+
+                <button id="google-signin-btn" class="google-signin-btn" type="button" onclick="handleGoogleSignIn()">
+                    <span class="google-g">G</span>
+                    <span>Zaloguj się przez Google</span>
+                </button>
+
+                <p class="auth-switch">
+                    Nie masz konta?
+                    <button type="button" onclick="showAuthView('register')">Zarejestruj się</button>
+                </p>
             </div>
-            <button id="google-signin-btn" class="google-signin-btn" type="button" onclick="handleGoogleSignIn()">
-                <span class="google-g" aria-hidden="true">G</span>
-                <span>Zaloguj się przez Google</span>
-            </button>
+
+            <!-- REJESTRACJA -->
+            <div id="auth-register-view" class="hidden">
+                <h2 class="auth-heading">Utwórz konto</h2>
+
+                <form id="register-form" class="auth-form">
+                    <label for="register-email">Email</label>
+                    <input
+                        type="email"
+                        id="register-email"
+                        class="auth-input"
+                        placeholder="Twój adres email"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="register-password">Hasło</label>
+                    <input
+                        type="password"
+                        id="register-password"
+                        class="auth-input"
+                        placeholder="Minimum 8 znaków"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button type="submit" class="modal-btn">
+                        Utwórz konto
+                    </button>
+                </form>
+
+                <button class="google-signin-btn" type="button"onclick="handleGoogleSignIn()">
+                    <span class="google-g">G</span>
+                    <span>Zarejestruj się przez Google</span>
+                </button>
+
+                <p class="auth-switch">
+                    Masz już konto?
+                    <button type="button" onclick="showAuthView('login')">Zaloguj się</button>
+                </p>
+            </div>
+
+            <!-- ZALOGOWANE KONTO -->
+            <div id="auth-account-view" class="hidden">
+                <h2 class="auth-heading">Twoje konto</h2>
+
+                <p>Zalogowano jako:</p>
+                <p id="account-email" class="account-email"></p>
+
+                <button type="button" class="modal-btn" onclick="handleLogout()">
+                    Wyloguj się
+                </button>
+            </div>
+
+            <!-- KOMUNIKATY -->
             <p id="auth-message" class="auth-message hidden" role="alert"></p>
+
         </div>
     </div>
 
