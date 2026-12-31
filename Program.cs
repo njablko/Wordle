@@ -53,8 +53,7 @@ builder.Services.AddAuthentication()
         options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
         options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
 
-        // Zapisuje tymczasowe dane logowania Google
-        // w cookie, z którego korzysta ASP.NET Identity
+        // Zapisuje tymczasowe dane logowania Google w cookie, z którego korzysta ASP.NET Identity
         options.SignInScheme = IdentityConstants.ExternalScheme;
     });
 
