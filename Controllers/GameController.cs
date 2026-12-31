@@ -1,8 +1,11 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Concurrent;
-using WordlePL.Data;
+using System.Security.Claims;
 using System.Text.Json.Serialization;
+using WordlePL.Data;
+using WordlePL.Models;
 
 namespace WordlePL.Controllers;
 
@@ -10,11 +13,10 @@ namespace WordlePL.Controllers;
 [Route("api/[controller]")]
 public class GameController : ControllerBase
 {
-    // Dostęp do bazy danych
     private readonly WordleDbContext _context;
 
-    // Przechowuje słowa przypisane do rozpoczętych gier
-    private static readonly ConcurrentDictionary<Guid, string> Games = new();
+    // Informacje o rozpoczętych grach
+    private static readonly ConcurrentDictionary<Guid, GameSession> Games = new();
 
     public GameController(WordleDbContext context)
     {
@@ -50,11 +52,17 @@ public class GameController : ControllerBase
 
         Guid gameId = Guid.NewGuid();
 
-        Games[gameId] = secretWord;
+        // Zapamiętujemy konto, które rozpoczęło grę.
+        string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        Games[gameId] = new GameSession
+        {
+            SecretWord = secretWord,
+            UserId = userId
+        };
 
         Console.WriteLine($"Utworzono grę: {gameId}");
         Console.WriteLine($"Długość słowa: {request.Length}");
-        Console.WriteLine($"Liczba gier: {Games.Count}");
 
         return Ok(new
         {
@@ -63,16 +71,11 @@ public class GameController : ControllerBase
         });
     }
 
-    
-    // Sprawdzanie słowa gracza
+    // Sprawdzanie słowa
     [HttpPost("check")]
     public async Task<IActionResult> CheckWord([FromBody] GuessRequest request)
     {
-        Console.WriteLine($"Otrzymane GameId: {request.GameId}");
-        Console.WriteLine($"Liczba gier na serwerze: {Games.Count}");
-
-        // Sprawdza, czy gra istnieje
-        if (!Games.TryGetValue(request.GameId, out string? secretWord))
+        if (!Games.TryGetValue(request.GameId, out GameSession? game))
         {
             return BadRequest(new
             {
@@ -80,25 +83,19 @@ public class GameController : ControllerBase
             });
         }
 
-        // Zamienia wpisane słowo na wielkie litery
-        string guess = request.Guess.Trim().ToUpperInvariant();
+        string guess = (request.Guess ?? "").Trim().ToUpperInvariant();
 
-        // Sprawdza długość słowa
-        if (guess.Length != secretWord.Length)
+        if (guess.Length != game.SecretWord.Length)
         {
             return BadRequest(new
             {
-                message = $"Słowo musi mieć {secretWord.Length} liter."
+                message = $"Słowo musi mieć {game.SecretWord.Length} liter."
             });
         }
 
-        // Sprawdza, czy słowo istnieje w tabeli ValidWords
+        // Sprawdzamy, czy słowo znajduje się w słowniku.
         bool isValidWord = await _context.ValidWords
             .AnyAsync(w => w.WordText == guess && w.Length == guess.Length);
-
-        Console.WriteLine($"Sprawdzane słowo: {guess}");
-        Console.WriteLine($"Długość: {guess.Length}");
-        Console.WriteLine($"Czy znaleziono: {isValidWord}");
 
         if (!isValidWord)
         {
@@ -108,60 +105,185 @@ public class GameController : ControllerBase
             });
         }
 
-        // Tablica statusów liter
-        string[] statuses = Enumerable.Repeat("absent", guess.Length).ToArray();
+        string[] statuses;
+        bool isWin;
+        bool isGameOver;
+        bool alreadyFinished;
 
-        // Rozbija wylosowane słowo na pojedyncze litery
-        char[] targetLetters = secretWord.ToCharArray();
-
-        // Zapamiętuje, które litery zostały już wykorzystane
-        bool[] used = new bool[guess.Length];
-
-        // Szuka liter na właściwych pozycjach
-        for (int i = 0; i < guess.Length; i++)
+        // Zabezpieczenie przed równoczesnym i wielokrotnym
+        // rozliczeniem tej samej gry.
+        lock (game.Lock)
         {
-            if (guess[i] == targetLetters[i])
+            if (game.Completed)
             {
-                statuses[i] = "correct";
-                used[i] = true;
+                alreadyFinished = true;
+                statuses = Array.Empty<string>();
+                isWin = false;
+                isGameOver = true;
             }
-        }
-
-        // Szuka liter na innych pozycjach
-        for (int i = 0; i < guess.Length; i++)
-        {
-            if (statuses[i] == "correct")
-                continue;
-
-            for (int j = 0; j < targetLetters.Length; j++)
+            else
             {
-                if (!used[j] && guess[i] == targetLetters[j])
+                alreadyFinished = false;
+                game.Attempts++;
+
+                string secretWord = game.SecretWord;
+
+                statuses = Enumerable
+                    .Repeat("absent", guess.Length)
+                    .ToArray();
+
+                char[] targetLetters = secretWord.ToCharArray();
+                bool[] used = new bool[guess.Length];
+
+                // Najpierw poprawne pozycje.
+                for (int i = 0; i < guess.Length; i++)
                 {
-                    statuses[i] = "present";
-                    used[j] = true;
-                    break;
+                    if (guess[i] == targetLetters[i])
+                    {
+                        statuses[i] = "correct";
+                        used[i] = true;
+                    }
+                }
+
+                // Następnie litery na innych pozycjach.
+                for (int i = 0; i < guess.Length; i++)
+                {
+                    if (statuses[i] == "correct")
+                        continue;
+
+                    for (int j = 0; j < targetLetters.Length; j++)
+                    {
+                        if (!used[j] && guess[i] == targetLetters[j])
+                        {
+                            statuses[i] = "present";
+                            used[j] = true;
+                            break;
+                        }
+                    }
+                }
+
+                isWin = guess == secretWord;
+
+                // Serwer sam pilnuje limitu sześciu prób.
+                isGameOver = isWin || game.Attempts >= 6;
+
+                if (isGameOver)
+                {
+                    game.Completed = true;
                 }
             }
         }
 
-        // Sprawdza, czy gracz odgadł całe słowo
-        bool isWin = guess == secretWord;
+        if (alreadyFinished)
+        {
+            return BadRequest(new
+            {
+                message = "Ta gra została już zakończona."
+            });
+        }
 
-        // Zwraca wynik do JavaScriptu
+        // Gra zakończona – zapisujemy wynik zalogowanego gracza.
+        if (isGameOver)
+        {
+            Games.TryRemove(request.GameId, out _);
+
+            if (!string.IsNullOrEmpty(game.UserId))
+            {
+                await SaveGameStatistics(game.UserId, isWin);
+            }
+        }
+
         return Ok(new
         {
             isWin = isWin,
+            isGameOver = isGameOver,
             statuses = statuses,
-
-            targetWord = (isWin || request.IsLastAttempt)
-                ? secretWord
-                : null
+            targetWord = isGameOver ? game.SecretWord : null
         });
     }
 
+    // Zapisywanie statystyk użytkownika
+    private async Task SaveGameStatistics(string userId, bool isWin)
+    {
+        var statistics = await _context.GameStatistics
+            .SingleOrDefaultAsync(s => s.UserId == userId);
+
+        if (statistics == null)
+        {
+            statistics = new GameStatistics
+            {
+                UserId = userId
+            };
+
+            _context.GameStatistics.Add(statistics);
+        }
+
+        statistics.GamesPlayed++;
+
+        if (isWin)
+        {
+            statistics.GamesWon++;
+            statistics.CurrentStreak++;
+
+            if (statistics.CurrentStreak > statistics.BestStreak)
+            {
+                statistics.BestStreak = statistics.CurrentStreak;
+            }
+        }
+        else
+        {
+            statistics.CurrentStreak = 0;
+        }
+
+        await _context.SaveChangesAsync();
+    }
+
+    // Pobieranie statystyk zalogowanego użytkownika
+    [HttpGet("statistics")]
+    public async Task<IActionResult> GetStatistics()
+    {
+        string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
+        var statistics = await _context.GameStatistics
+            .SingleOrDefaultAsync(s => s.UserId == userId);
+
+        if (statistics == null)
+        {
+            return Ok(new
+            {
+                gamesPlayed = 0,
+                gamesWon = 0,
+                currentStreak = 0,
+                bestStreak = 0
+            });
+        }
+
+        return Ok(new
+        {
+            gamesPlayed = statistics.GamesPlayed,
+            gamesWon = statistics.GamesWon,
+            currentStreak = statistics.CurrentStreak,
+            bestStreak = statistics.BestStreak
+        });
+    }
+
+    // Dane przechowywane podczas jednej gry
+    private class GameSession
+    {
+        public string SecretWord { get; set; } = "";
+        public string? UserId { get; set; }
+        public int Attempts { get; set; }
+        public bool Completed { get; set; }
+        public object Lock { get; } = new();
+    }
 }
 
-// Dane otrzymywane
+// Dane otrzymywane z JavaScriptu
 public class GuessRequest
 {
     [JsonPropertyName("gameId")]

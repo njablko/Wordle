@@ -21,7 +21,7 @@
 <body>
 <div class="container">
 
-    <button id="login-btn" class="login-btn" type="button" onclick="openAuthModal()" aria-label="Logowanie" title="Zaloguj się">
+    <button id="login-btn" class="login-btn" type="button" onclick="openAuthModal()" title="Zaloguj się">
         👤
     </button>
 
@@ -40,10 +40,10 @@
 
     <!-- Ekran gry -->
     <div id="game" class="hidden">
-        <button id="game-menu-btn" class="menu-btn-game" type="button" onclick="toggleGameDrawer()" aria-label="Menu gry" aria-expanded="false" aria-controls="game-drawer">☰</button>
+        <button id="game-menu-btn" class="menu-btn-game" type="button" onclick="toggleGameDrawer()">☰</button>
         <h1 class="title">WORDLE</h1>
 
-        <div id="game-toast" class="game-toast" aria-live="polite"></div>
+        <div id="game-toast" class="game-toast"></div>
         <div id="board" class="board"></div>
 
         <div id="keyboard" class="keyboard">
@@ -96,9 +96,9 @@
 
         <div class="controls">
             <div class="length-picker">
-                <button class="ctrl-btn" type="button" onclick="changeLength(-1)" aria-label="Zmniejsz długość słowa">-</button>
+                <button class="ctrl-btn" type="button" onclick="changeLength(-1)">-</button>
                 <div class="number-box" id="word-length">3</div>
-                <button class="ctrl-btn" type="button" onclick="changeLength(1)" aria-label="Zwiększ długość słowa">+</button>
+                <button class="ctrl-btn" type="button" onclick="changeLength(1)">+</button>
             </div>
 
             <button class="results" type="button" onclick="showResults()">Wyniki</button>
@@ -106,11 +106,11 @@
     </div>
 
     <!-- Wysuwane menu boczne w grze -->
-    <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
-    <aside id="game-drawer" class="game-drawer" role="dialog" aria-modal="true" aria-label="Menu gry">
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
+    <aside id="game-drawer" class="game-drawer">
         <div class="drawer-header">
             <span class="drawer-title">WORDLE</span>
-            <button class="drawer-close" type="button" onclick="closeGameDrawer()" aria-label="Zamknij menu">✕</button>
+            <button class="drawer-close" type="button" onclick="closeGameDrawer()">✕</button>
         </div>
         <nav class="drawer-nav">
             <button class="drawer-item" type="button" onclick="closeGameDrawer(); showMenu();">
@@ -125,10 +125,10 @@
     </aside>
 
     <!-- Okienko logowania i rejestracji -->
-    <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div id="auth-modal" class="modal-backdrop hidden">
         <div class="modal-card auth-card">
 
-            <button class="auth-close" type="button" onclick="closeAuthModal()" aria-label="Zamknij">✕</button>
+            <button class="auth-close" type="button" onclick="closeAuthModal()">✕</button>
 
             <!-- LOGOWANIE -->
             <div id="auth-login-view">
@@ -160,12 +160,7 @@
                     </button>
                 </form>
 
-                <div class="auth-perks-box">
-                    <ul class="auth-perks-list">
-                        <li><span class="auth-check">✓</span><span>Synchronizuj postępy między urządzeniami</span></li>
-                        <li><span class="auth-check">✓</span><span>Zapisuj swoje wyniki</span></li>
-                    </ul>
-                </div>
+                <div class="auth-divider">lub</div>
 
                 <button id="google-signin-btn" class="google-signin-btn" type="button" onclick="handleGoogleSignIn()">
                     <span class="google-g">G</span>
@@ -176,6 +171,13 @@
                     Nie masz konta?
                     <button type="button" onclick="showAuthView('register')">Zarejestruj się</button>
                 </p>
+
+                <div class="auth-perks-box">
+                    <ul class="auth-perks-list">
+                        <li><span class="auth-check">✓</span><span>Synchronizuj postępy między urządzeniami</span></li>
+                        <li><span class="auth-check">✓</span><span>Zapisuj swoje wyniki</span></li>
+                    </ul>
+                </div>
             </div>
 
             <!-- REJESTRACJA -->
@@ -208,7 +210,9 @@
                     </button>
                 </form>
 
-                <button class="google-signin-btn" type="button"onclick="handleGoogleSignIn()">
+                <div class="auth-divider">lub</div>
+
+                <button class="google-signin-btn" type="button" onclick="handleGoogleSignIn()">
                     <span class="google-g">G</span>
                     <span>Zarejestruj się przez Google</span>
                 </button>
@@ -221,27 +225,53 @@
 
             <!-- ZALOGOWANE KONTO -->
             <div id="auth-account-view" class="hidden">
-                <h2 class="auth-heading">Twoje konto</h2>
+            <h2 class="auth-heading">Twoje konto</h2>
 
-                <p>Zalogowano jako:</p>
-                <p id="account-email" class="account-email"></p>
+            <p>Zalogowano jako:</p>
+            <p id="account-email" class="account-email"></p>
 
-                <button type="button" class="modal-btn" onclick="handleLogout()">
-                    Wyloguj się
-                </button>
+            <div class="profile-statistics">
+                <h3>Twoje statystyki</h3>
+
+                <div class="profile-stats-grid">
+                    <div class="profile-stat">
+                        <span id="profile-games-played">0</span>
+                        <small>Rozegrane gry</small>
+                    </div>
+
+                    <div class="profile-stat">
+                        <span id="profile-games-won">0</span>
+                        <small>Wygrane</small>
+                    </div>
+
+                    <div class="profile-stat">
+                        <span id="profile-current-streak">0</span>
+                        <small>Aktualna seria</small>
+                    </div>
+
+                    <div class="profile-stat">
+                        <span id="profile-best-streak">0</span>
+                        <small>Najlepsza seria</small>
+                    </div>
+                </div>
             </div>
 
+            <button type="button" class="modal-btn" onclick="handleLogout()">
+                Wyloguj się
+            </button>
+        </div>
+
             <!-- KOMUNIKATY -->
-            <p id="auth-message" class="auth-message hidden" role="alert"></p>
+            <p id="auth-message" class="auth-message hidden"></p>
 
         </div>
     </div>
 
     <!-- Okienko wyników -->
-    <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="result-modal" class="modal-backdrop hidden">
         <div class="modal-card">
             <div id="modal-banner" class="modal-banner is-neutral">
-                <button class="modal-close" type="button" onclick="closeResultModal()" aria-label="Zamknij">✕</button>
+                <button class="modal-close" type="button" onclick="closeResultModal()">✕</button>
                 <h2 id="modal-title" class="modal-title">Wyniki</h2>
             </div>
 
@@ -267,10 +297,10 @@
     </div>
 
     <!-- Okienko ustawień -->
-    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div id="settings-modal" class="modal-backdrop hidden">
         <div class="modal-card">
             <div class="modal-banner is-neutral">
-                <button class="modal-close" type="button" onclick="closeSettingsModal()" aria-label="Zamknij">✕</button>
+                <button class="modal-close" type="button" onclick="closeSettingsModal()">✕</button>
                 <h2 id="settings-title" class="modal-title">Ustawienia</h2>
             </div>
 

@@ -179,6 +179,6 @@ E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\WordlePL.genruntimeconfig.cache
 E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\ref\WordlePL.dll
 E:\Pobrane\vs\WordleGIT\Wordle\bin\Debug\net11.0\Microsoft.AspNetCore.Authentication.Google.dll
 E:\Pobrane\vs\WordleGIT\Wordle\bin\Debug\net11.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
-E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\2whrmvywln-{0}-c6ei8rkpda-c6ei8rkpda.gz
-E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\r8bn1zutvz-{0}-sfgx1zrcbe-sfgx1zrcbe.gz
-E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\7tvo5vowgs-{0}-9fjwy0mup0-9fjwy0mup0.gz
+E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\7tvo5vowgs-{0}-neduuwq4lc-neduuwq4lc.gz
+E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\2whrmvywln-{0}-wpkpcrtsln-wpkpcrtsln.gz
+E:\Pobrane\vs\WordleGIT\Wordle\obj\Debug\net11.0\compressed\r8bn1zutvz-{0}-x0xha0t1ug-x0xha0t1ug.gz

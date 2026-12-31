@@ -15,6 +15,7 @@ namespace WordlePL.Data
 
         // Tabela ze słowami do sprawdzania odpowiedzi
         public DbSet<ValidWord> ValidWords { get; set; }
+        public DbSet<GameStatistics> GameStatistics { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
